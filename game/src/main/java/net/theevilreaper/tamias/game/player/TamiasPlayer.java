@@ -40,7 +40,7 @@ public final class TamiasPlayer extends PermissionAwarePlayer {
     // Longer than the ExplodeBar countdown (2.5-2.75 s): the client discards a primed TNT on its own once the fuse
     // runs out, the server hides the bomber at the explosion anyway
     static final int PRIMED_FUSE_TIME = 60;
-    static final BoundingBox DISGUISE_BOUNDING_BOX = new BoundingBox(0.98, 0.98, 0.98);
+    public static final BoundingBox DISGUISE_BOUNDING_BOX = new BoundingBox(0.98, 0.98, 0.98);
     // The tick of the packet and one late tick
     private static final int MOVEMENT_EXPIRY_TICKS = 2;
 

@@ -3,6 +3,7 @@ package net.theevilreaper.tamias.game.listener.game;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.sound.Sound;
 import net.minestom.server.MinecraftServer;
+import net.minestom.server.coordinate.Point;
 import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Player;
 import net.minestom.server.instance.Instance;
@@ -16,6 +17,7 @@ import net.theevilreaper.tamias.game.attribute.AttributeHelper;
 import net.theevilreaper.tamias.game.event.BomberExplodeEvent;
 import net.theevilreaper.tamias.game.team.TeamHelper;
 import net.theevilreaper.tamias.game.util.EntityHelper;
+import net.theevilreaper.tamias.game.util.ExplosionRange;
 import net.theevilreaper.tamias.game.util.GameMessages;
 import net.theevilreaper.xerus.api.team.TeamService;
 
@@ -24,7 +26,8 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
- * Handles the explosion of a bomber. Every survivor within {@link #INFECTION_RADIUS} becomes a bomber.
+ * Handles the explosion of a bomber. Every survivor whose hit box is within {@link #INFECTION_RADIUS} of the TNT
+ * becomes a bomber, see {@link ExplosionRange}.
  * A bomber who was shot infects nobody, otherwise the shooter would be blown up by a close hit.
  * The bomber hears a hit sound and every player gets told who was blown up.
  * The converted survivors only spawn on a TNT when the round goes on, so the last survivor doesn't take a TNT.
@@ -61,12 +64,12 @@ public class BomberExplodeListener implements Consumer<BomberExplodeEvent> {
         AttributeHelper.disableMovement(player);
         if (event.isShot()) return;
 
-        // Collect first, converting a survivor teleports them and changes the nearby entities
-        List<Player> survivors = instance.getNearbyEntities(event.getPosition(), INFECTION_RADIUS).stream()
-                .filter(entity -> entity != player)
-                .filter(Player.class::isInstance)
-                .map(Player.class::cast)
+        // Collect first, converting a survivor teleports them
+        Point center = ExplosionRange.center(event.getPosition(), TamiasPlayer.DISGUISE_BOUNDING_BOX);
+        List<Player> survivors = instance.getPlayers().stream()
+                .filter(target -> target != player)
                 .filter(target -> GameConfig.SURVIVOR_KEY.asString().equals(target.getTag(Tags.TEAM_KEY)))
+                .filter(target -> ExplosionRange.reaches(center, INFECTION_RADIUS, target.getPosition(), target.getBoundingBox()))
                 .toList();
         if (survivors.isEmpty()) return;
 
