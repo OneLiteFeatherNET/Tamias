@@ -18,6 +18,7 @@ import net.minestom.server.network.packet.server.play.EntityStatusPacket;
 import net.minestom.server.network.packet.server.play.SpawnEntityPacket;
 import net.minestom.server.network.player.GameProfile;
 import net.minestom.server.network.player.PlayerConnection;
+import net.minestom.server.property.ServerProperties;
 import net.theevilreaper.tamias.common.player.PermissionAwarePlayer;
 
 import java.util.HashMap;
@@ -43,6 +44,10 @@ public final class TamiasPlayer extends PermissionAwarePlayer {
     public static final BoundingBox DISGUISE_BOUNDING_BOX = new BoundingBox(0.98, 0.98, 0.98);
     // The tick of the packet and one late tick
     private static final int MOVEMENT_EXPIRY_TICKS = 2;
+    /**
+     * How far the position history reaches back, see {@link #getPositionMillisAgo(long)}.
+     */
+    public static final long POSITION_HISTORY_MILLIS = 250;
 
     private final BoundingBox playerBoundingBox;
     private DisguiseState disguiseState = DisguiseState.NONE;
@@ -54,6 +59,9 @@ public final class TamiasPlayer extends PermissionAwarePlayer {
     private int roundHits;
     private Vec knownMovement = Vec.ZERO;
     private int ticksWithoutMovement;
+    // Newest first, the position at the end of each of the last ticks
+    private final Pos[] positionHistory = new Pos[(int) (POSITION_HISTORY_MILLIS / millisPerTick()) + 1];
+    private int recordedPositions;
 
     /**
      * {@inheritDoc}
@@ -205,6 +213,23 @@ public final class TamiasPlayer extends PermissionAwarePlayer {
     }
 
     /**
+     * Returns the position this player had the given time ago, rounded to whole ticks.
+     * Requests older than the history return the oldest known position, without any recorded tick the current one.
+     *
+     * @param millis how far to look back in milliseconds
+     * @return the position at that time
+     */
+    public Pos getPositionMillisAgo(long millis) {
+        if (this.recordedPositions == 0) return getPosition();
+        int ticks = (int) Math.round(Math.max(0, millis) / (double) millisPerTick());
+        return this.positionHistory[Math.min(ticks, this.recordedPositions - 1)];
+    }
+
+    private static long millisPerTick() {
+        return 1000L / ServerProperties.SERVER_TICKS_PER_SECOND.get();
+    }
+
+    /**
      * Minestom moves a player through this method for every movement packet, teleports set the position directly.
      * The difference of one packet is the movement of one client tick. Measuring per server tick instead would double
      * or lose the movement whenever the network delivers two packets in one tick and none in the next.
@@ -229,6 +254,7 @@ public final class TamiasPlayer extends PermissionAwarePlayer {
     /**
      * Forgets the known movement once the client sent no movement for a whole tick. A tick without a packet alone is
      * kept, the packets of the next tick can still be delayed by the network.
+     * Records the position at the end of this tick for {@link #getPositionMillisAgo(long)}.
      */
     @Override
     public void update(long time) {
@@ -236,6 +262,9 @@ public final class TamiasPlayer extends PermissionAwarePlayer {
         if (++this.ticksWithoutMovement > MOVEMENT_EXPIRY_TICKS) {
             this.knownMovement = Vec.ZERO;
         }
+        System.arraycopy(this.positionHistory, 0, this.positionHistory, 1, this.positionHistory.length - 1);
+        this.positionHistory[0] = getPosition();
+        this.recordedPositions = Math.min(this.recordedPositions + 1, this.positionHistory.length);
     }
 
     @Override
