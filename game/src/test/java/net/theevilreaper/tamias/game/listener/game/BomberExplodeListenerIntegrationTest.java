@@ -98,6 +98,100 @@ class BomberExplodeListenerIntegrationTest extends TamiasPlayerTestBase {
     }
 
     @Test
+    void testExplosionReachesTheHitBoxOfASurvivor(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        instance.setExplosionSupplier(new ExplosionCreator());
+        Player bomber = createPlayer(env, instance, new Pos(0, 40, 0), GameConfig.BOMBER_KEY);
+        // The feet are out of the radius, the side of the hit box is not
+        Player survivor = createPlayer(env, instance, new Pos(2.9, 40, 0), GameConfig.SURVIVOR_KEY);
+
+        new BomberExplodeListener(this.teamService, () -> false).accept(new BomberExplodeEvent(bomber, bomber.getPosition().asVec()));
+
+        assertEquals(GameConfig.BOMBER_KEY.asString(), survivor.getTag(Tags.TEAM_KEY));
+        assertEquals(List.of(survivor), this.spawned);
+
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testExplosionReachesASurvivorOnAHigherBlock(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        instance.setExplosionSupplier(new ExplosionCreator());
+        Player bomber = createPlayer(env, instance, new Pos(0, 40, 0), GameConfig.BOMBER_KEY);
+        Player survivor = createPlayer(env, instance, new Pos(2.3, 42, 0), GameConfig.SURVIVOR_KEY);
+
+        new BomberExplodeListener(this.teamService, () -> false).accept(new BomberExplodeEvent(bomber, bomber.getPosition().asVec()));
+
+        assertEquals(GameConfig.BOMBER_KEY.asString(), survivor.getTag(Tags.TEAM_KEY));
+        assertEquals(List.of(survivor), this.spawned);
+
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testExplosionReachesASurvivorWhereTheBomberSawThem(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        instance.setExplosionSupplier(new ExplosionCreator());
+        Player bomber = createPlayer(env, instance, new Pos(0, 40, 0), GameConfig.BOMBER_KEY);
+        Player survivor = createPlayer(env, instance, new Pos(2, 40, 0), GameConfig.SURVIVOR_KEY);
+        bomber.refreshLatency(100);
+        env.tick();
+        // The survivor runs away, the bomber still sees them at the old position for latency + interpolation
+        for (double x = 3; x <= 6; x++) {
+            survivor.refreshPosition(new Pos(x, 40, 0), false, true);
+            env.tick();
+        }
+
+        new BomberExplodeListener(this.teamService, () -> false).accept(new BomberExplodeEvent(bomber, bomber.getPosition().asVec()));
+
+        assertEquals(GameConfig.BOMBER_KEY.asString(), survivor.getTag(Tags.TEAM_KEY));
+        assertEquals(List.of(survivor), this.spawned);
+
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testExplosionRewindIsCapped(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        instance.setExplosionSupplier(new ExplosionCreator());
+        Player bomber = createPlayer(env, instance, new Pos(0, 40, 0), GameConfig.BOMBER_KEY);
+        Player survivor = createPlayer(env, instance, new Pos(2, 40, 0), GameConfig.SURVIVOR_KEY);
+        // A huge latency must not reach back further than the cap
+        bomber.refreshLatency(2000);
+        env.tick();
+        for (int tick = 0; tick < 10; tick++) {
+            survivor.refreshPosition(new Pos(8, 40, 0), false, true);
+            env.tick();
+        }
+
+        new BomberExplodeListener(this.teamService, () -> false).accept(new BomberExplodeEvent(bomber, bomber.getPosition().asVec()));
+
+        assertEquals(GameConfig.SURVIVOR_KEY.asString(), survivor.getTag(Tags.TEAM_KEY));
+        assertEquals(List.of(), this.spawned);
+
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testExplosionIgnoresThePositionBeforeATeleport(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        instance.setExplosionSupplier(new ExplosionCreator());
+        Player bomber = createPlayer(env, instance, new Pos(0, 40, 0), GameConfig.BOMBER_KEY);
+        Player survivor = createPlayer(env, instance, new Pos(2, 40, 0), GameConfig.SURVIVOR_KEY);
+        bomber.refreshLatency(100);
+        env.tick();
+        env.tick();
+
+        survivor.teleport(new Pos(10, 40, 0)).join();
+        new BomberExplodeListener(this.teamService, () -> false).accept(new BomberExplodeEvent(bomber, bomber.getPosition().asVec()));
+
+        assertEquals(GameConfig.SURVIVOR_KEY.asString(), survivor.getTag(Tags.TEAM_KEY));
+        assertEquals(List.of(), this.spawned);
+
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
     void testShotExplosionConvertsNoSurvivor(@NotNull Env env) {
         Instance instance = env.createFlatInstance();
         instance.setExplosionSupplier(new ExplosionCreator());
