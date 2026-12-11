@@ -7,6 +7,7 @@ import net.minestom.server.entity.EntityType;
 import net.minestom.server.entity.Metadata;
 import net.minestom.server.entity.MetadataDef;
 import net.minestom.server.entity.Player;
+import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.block.Block;
 import net.minestom.server.network.packet.server.SendablePacket;
 import net.minestom.server.network.packet.server.play.DestroyEntitiesPacket;
@@ -21,6 +22,7 @@ import net.minestom.server.network.player.PlayerConnection;
 import net.minestom.server.property.ServerProperties;
 import net.theevilreaper.tamias.common.player.PermissionAwarePlayer;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -245,10 +247,28 @@ public final class TamiasPlayer extends PermissionAwarePlayer {
         this.ticksWithoutMovement = 0;
     }
 
+    /**
+     * A teleport is no movement, the positions before it must not be hit by an explosion.
+     */
     @Override
     public CompletableFuture<Void> teleport(Pos position, Vec velocity, long[] chunks, int flags, boolean shouldConfirm) {
         this.knownMovement = Vec.ZERO;
+        clearPositionHistory();
         return super.teleport(position, velocity, chunks, flags, shouldConfirm);
+    }
+
+    /**
+     * Changing the instance sets the position without a teleport, the positions in the old instance are forgotten.
+     */
+    @Override
+    public CompletableFuture<Void> setInstance(Instance instance, Pos spawnPosition) {
+        clearPositionHistory();
+        return super.setInstance(instance, spawnPosition);
+    }
+
+    private void clearPositionHistory() {
+        Arrays.fill(this.positionHistory, null);
+        this.recordedPositions = 0;
     }
 
     /**

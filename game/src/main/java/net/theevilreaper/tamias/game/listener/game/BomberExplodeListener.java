@@ -38,7 +38,7 @@ public class BomberExplodeListener implements Consumer<BomberExplodeEvent> {
 
     private static final Potion BLINDNESS = new Potion(PotionEffect.BLINDNESS, (byte) 1, Integer.MAX_VALUE);
     static final Sound HIT_SOUND = Sound.sound(SoundEvent.ENTITY_ARROW_HIT_PLAYER, Sound.Source.MASTER, 1f, 1f);
-    static final double INFECTION_RADIUS = 3.0;
+    static final double INFECTION_RADIUS = 2.7;
 
     private final TeamService teamService;
     private final BooleanSupplier roundEndCheck;

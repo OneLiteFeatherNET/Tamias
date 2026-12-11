@@ -28,7 +28,7 @@ class TamiasPlayerPositionHistoryTest extends TamiasPlayerTestBase {
         Instance instance = env.createFlatInstance();
         TamiasPlayer player = (TamiasPlayer) env.createPlayer(instance, new Pos(0, 40, 0));
         for (int x = 1; x <= 3; x++) {
-            player.teleport(new Pos(x, 40, 0)).join();
+            move(player, new Pos(x, 40, 0));
             env.tick();
         }
 
@@ -44,7 +44,7 @@ class TamiasPlayerPositionHistoryTest extends TamiasPlayerTestBase {
         Instance instance = env.createFlatInstance();
         TamiasPlayer player = (TamiasPlayer) env.createPlayer(instance, new Pos(0, 40, 0));
         for (int x = 1; x <= 20; x++) {
-            player.teleport(new Pos(x, 40, 0)).join();
+            move(player, new Pos(x, 40, 0));
             env.tick();
         }
 
@@ -63,5 +63,46 @@ class TamiasPlayerPositionHistoryTest extends TamiasPlayerTestBase {
         assertEquals(player.getPosition(), player.getPositionMillisAgo(TICK_MILLIS));
 
         env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testTeleportClearsTheHistory(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        TamiasPlayer player = (TamiasPlayer) env.createPlayer(instance, new Pos(0, 40, 0));
+        for (int x = 1; x <= 3; x++) {
+            move(player, new Pos(x, 40, 0));
+            env.tick();
+        }
+
+        player.teleport(new Pos(50, 40, 0)).join();
+
+        assertEquals(50, player.getPositionMillisAgo(2 * TICK_MILLIS).x());
+
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testInstanceChangeClearsTheHistory(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        Instance otherInstance = env.createFlatInstance();
+        TamiasPlayer player = (TamiasPlayer) env.createPlayer(instance, new Pos(0, 40, 0));
+        for (int x = 1; x <= 3; x++) {
+            move(player, new Pos(x, 40, 0));
+            env.tick();
+        }
+
+        player.setInstance(otherInstance, new Pos(50, 40, 0)).join();
+
+        assertEquals(50, player.getPositionMillisAgo(2 * TICK_MILLIS).x());
+
+        env.destroyInstance(otherInstance, true);
+        env.destroyInstance(instance, true);
+    }
+
+    /**
+     * Moves the player the way a movement packet does, a teleport would clear the history.
+     */
+    private static void move(TamiasPlayer player, Pos position) {
+        player.refreshPosition(position, false, true);
     }
 }
