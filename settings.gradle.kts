@@ -37,7 +37,7 @@ dependencyResolutionManagement {
 
             version("hibernate", "7.4.18.Final")
             version("hikari", "7.1.0")
-            version("flyway", "13.14.0")
+            version("flyway", "13.15.0")
             version("postgresql", "42.7.15")
             version("h2", "2.5.252")
             version("jetbrains-annotations", "26.1.0")
