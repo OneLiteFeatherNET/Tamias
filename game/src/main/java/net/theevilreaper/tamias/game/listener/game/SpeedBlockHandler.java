@@ -40,7 +40,7 @@ public final class SpeedBlockHandler {
      *
      * @param groundData the ground of the current round
      */
-    public synchronized void enable(@Nullable GroundData groundData) {
+    public void enable(@Nullable GroundData groundData) {
         if (this.active || groundData == null || !groundData.hasSpeedBlocks()) return;
         this.node.addListener(this.listener);
         this.active = true;
@@ -49,7 +49,7 @@ public final class SpeedBlockHandler {
     /**
      * Removes the listener from the node, nothing happens if it isn't registered.
      */
-    public synchronized void disable() {
+    public void disable() {
         if (!this.active) return;
         this.node.removeListener(this.listener);
         this.active = false;
@@ -60,7 +60,7 @@ public final class SpeedBlockHandler {
      *
      * @return true if the listener is registered
      */
-    public synchronized boolean isActive() {
+    public boolean isActive() {
         return this.active;
     }
 }
