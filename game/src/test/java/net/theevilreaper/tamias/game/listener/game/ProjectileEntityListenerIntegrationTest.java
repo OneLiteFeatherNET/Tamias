@@ -245,6 +245,33 @@ class ProjectileEntityListenerIntegrationTest extends TamiasPlayerTestBase {
         env.destroyInstance(instance, true);
     }
 
+    @Test
+    void testEggOfConvertedShooterHasNoEffect(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        instance.setExplosionSupplier(new ExplosionCreator());
+        Player shooter = env.createPlayer(instance);
+        Player bomber = env.createPlayer(instance);
+        shooter.setTag(Tags.TEAM_KEY, GameConfig.SURVIVOR_KEY.asString());
+        bomber.setTag(Tags.TEAM_KEY, GameConfig.BOMBER_KEY.asString());
+
+        StaminaBar explodeBar = StaminaFactory.createExplodeBar(bomber);
+        explodeBar.start();
+        ProjectileEntityListener listener = new ProjectileEntityListener(_ -> explodeBar);
+        AtomicBoolean exploded = new AtomicBoolean();
+        env.process().eventHandler().addListener(BomberExplodeEvent.class, _ -> exploded.set(true));
+
+        // The shooter gets blown up while the egg is still in the air
+        ProjectileCollideWithEntityEvent hit = createHit(shooter, bomber);
+        shooter.setTag(Tags.TEAM_KEY, GameConfig.BOMBER_KEY.asString());
+        listener.accept(hit);
+
+        assertFalse(exploded.get());
+        assertFalse(hit.isCancelled(), "The egg still breaks on the visible bomber");
+        assertEquals(0, ((TamiasPlayer) shooter).getHits());
+
+        env.destroyInstance(instance, true);
+    }
+
     private ProjectileCollideWithEntityEvent createHit(Player shooter, Player target) {
         VanillaProjectile projectile = ProjectileHelper.createProjectile(shooter);
         return new ProjectileCollideWithEntityEvent(projectile, target.getPosition(), target);
