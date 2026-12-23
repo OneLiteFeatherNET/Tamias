@@ -43,7 +43,7 @@ public class TNTPlacement extends AreaBasePlacement {
     private Predicate<Point> groundCheck;
     private Predicate<Point> areaCheck;
     private CompletableFuture<Void> landed;
-    private volatile boolean stopped;
+    private boolean stopped;
 
     /**
      * Constructs a TNTPlacement instance.
