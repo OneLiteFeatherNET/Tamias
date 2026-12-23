@@ -79,6 +79,25 @@ class TamiasPlayerKnownMovementTest extends TamiasPlayerTestBase {
     }
 
     @Test
+    void testTeleportConfirmationIsNoKnownMovement(@NotNull Env env) {
+        TamiasPlayer player = spawnMovablePlayer(env);
+        Pos target = SPAWN.add(5, 0, 0);
+        player.teleport(target).join();
+
+        Pos confirmed = target.add(0.4, 0, 0);
+        player.addPacketToQueue(new ClientTeleportConfirmPacket(player.getLastSentTeleportId(), confirmed));
+        env.tick();
+
+        assertEquals(confirmed.x(), player.getPosition().x(), EPSILON, "The confirmed position should be used");
+        assertEquals(Vec.ZERO, player.getKnownMovement(), "A teleport confirmation is no movement of the player");
+
+        player.addPacketToQueue(new ClientPlayerPositionPacket(confirmed.add(0.3, 0, 0), true, false));
+        env.tick();
+
+        assertMovementX(0.3, player.getKnownMovement());
+    }
+
+    @Test
     void testKnownMovementIsZeroWhileStanding(@NotNull Env env) {
         Instance instance = env.createFlatInstance();
         Player player = env.createPlayer(instance, SPAWN);

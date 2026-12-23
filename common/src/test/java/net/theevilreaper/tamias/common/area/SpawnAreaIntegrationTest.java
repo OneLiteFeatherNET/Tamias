@@ -60,7 +60,7 @@ class SpawnAreaIntegrationTest {
         instance.loadChunk(Pos.ZERO).join();
         assertNotNull(spawnArea);
 
-        Pos pos = startPos.asPos();
+        Pos pos = startPos;
 
         // Default is stone
         for (int i = 0; i < maxPositions; i++) {
@@ -70,7 +70,7 @@ class SpawnAreaIntegrationTest {
 
         Placement placement = new SpawnPlacement(instance, spawnArea);
 
-        pos = startPos.asPos();
+        pos = startPos;
         placement.triggerPlacement(spawnData);
         int currentPositions = 0;
 
@@ -139,7 +139,7 @@ class SpawnAreaIntegrationTest {
 
         int currentPositions = 0;
 
-        Pos areStart = startPos.asPos();
+        Pos areStart = startPos;
         for (int i = 0; i < maxPositions; i++) {
             areStart = updatedPos(areStart, northDir);
             assertBlockRegion(Block.AIR, instance, areStart);

@@ -7,6 +7,7 @@ import net.minestom.server.entity.Player;
 import net.minestom.server.event.player.PlayerMoveEvent;
 import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.block.Block;
+import net.minestom.server.network.packet.client.play.ClientTeleportConfirmPacket;
 import net.minestom.testing.Env;
 import net.theevilreaper.tamias.common.ground.SpeedBlock;
 import net.theevilreaper.tamias.common.util.Tags;
@@ -57,6 +58,22 @@ class SpeedBlockListenerIntegrationTest extends TamiasPlayerTestBase {
         // Only a small step on the speed block itself, the boost is only given when the player steps onto it
         new SpeedBlockListener(() -> 0L).accept(new PlayerMoveEvent(player, ON_SPEED_BLOCK, true));
 
+        assertNoBoost(player);
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testTeleportConfirmationDoesNothing(Env env) {
+        Instance instance = createInstance(env);
+        Player player = env.createPlayer(instance, START);
+        env.process().eventHandler().addListener(PlayerMoveEvent.class, new SpeedBlockListener(() -> 0L));
+        player.teleport(new Pos(1.1, 40, 0.5, -90, 0)).join();
+        player.refreshOnGround(true);
+
+        player.addPacketToQueue(new ClientTeleportConfirmPacket(player.getLastSentTeleportId(), ON_SPEED_BLOCK));
+        player.interpretPacketQueue();
+
+        assertEquals(ON_SPEED_BLOCK, player.getPosition(), "precondition: the confirmed position must be used");
         assertNoBoost(player);
         env.destroyInstance(instance, true);
     }
