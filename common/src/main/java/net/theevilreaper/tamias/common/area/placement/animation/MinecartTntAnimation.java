@@ -254,6 +254,7 @@ public final class MinecartTntAnimation implements TntAnimation {
     private static void spawnRail(Vec cell, String shape, TntAnimationContext context) {
         Entity rail = new Entity(EntityType.BLOCK_DISPLAY);
         rail.setNoGravity(true);
+        rail.setHasPhysics(false);
         rail.editEntityMeta(BlockDisplayMeta.class, meta -> meta.setBlockState(Block.RAIL.withProperty("shape", shape)));
         rail.setInstance(context.instance(), cell);
         context.track(rail);

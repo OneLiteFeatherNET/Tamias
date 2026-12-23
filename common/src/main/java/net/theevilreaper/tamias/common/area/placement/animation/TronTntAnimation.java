@@ -148,6 +148,7 @@ public final class TronTntAnimation implements TntAnimation {
 
         Entity entity = new Entity(EntityType.BLOCK_DISPLAY);
         entity.setNoGravity(true);
+        entity.setHasPhysics(false);
         entity.editEntityMeta(BlockDisplayMeta.class, meta -> {
             meta.setBlockState(Block.TNT);
             meta.setScale(new Vec(RACER_SCALE));
@@ -258,6 +259,7 @@ public final class TronTntAnimation implements TntAnimation {
         closeTrail(racer, context);
         Entity entity = new Entity(EntityType.BLOCK_DISPLAY);
         entity.setNoGravity(true);
+        entity.setHasPhysics(false);
         entity.editEntityMeta(BlockDisplayMeta.class, meta -> {
             meta.setBlockState(TRAIL_BLOCK);
             meta.setBrightness(MAX_LIGHT, MAX_LIGHT);

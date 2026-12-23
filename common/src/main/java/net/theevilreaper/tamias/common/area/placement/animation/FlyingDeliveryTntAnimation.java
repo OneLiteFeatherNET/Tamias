@@ -285,6 +285,7 @@ public final class FlyingDeliveryTntAnimation implements TntAnimation {
     private void pickUp(Carrier carrier, Vec target, TntAnimationContext context) {
         Entity parcel = new Entity(EntityType.BLOCK_DISPLAY);
         parcel.setNoGravity(true);
+        parcel.setHasPhysics(false);
         parcel.editEntityMeta(BlockDisplayMeta.class, meta -> {
             meta.setBlockState(Block.TNT);
             meta.setScale(new Vec(PARCEL_SCALE));
