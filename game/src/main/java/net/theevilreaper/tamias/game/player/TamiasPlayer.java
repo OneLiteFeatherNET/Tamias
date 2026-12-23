@@ -16,6 +16,7 @@ import net.minestom.server.network.packet.server.play.EntityAttributesPacket;
 import net.minestom.server.network.packet.server.play.EntityEquipmentPacket;
 import net.minestom.server.network.packet.server.play.EntityMetaDataPacket;
 import net.minestom.server.network.packet.server.play.EntityStatusPacket;
+import net.minestom.server.network.packet.server.play.SwingAnimationPacket;
 import net.minestom.server.network.packet.server.play.SpawnEntityPacket;
 import net.minestom.server.network.player.GameProfile;
 import net.minestom.server.network.player.PlayerConnection;
@@ -356,6 +357,7 @@ public final class TamiasPlayer extends PermissionAwarePlayer {
         return packet instanceof EntityEquipmentPacket
                 || packet instanceof EntityAttributesPacket
                 || packet instanceof EntityAnimationPacket
+                || packet instanceof SwingAnimationPacket
                 || packet instanceof EntityStatusPacket;
     }
 

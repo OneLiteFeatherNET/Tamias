@@ -84,7 +84,7 @@ class VanillaProjectileShotIntegrationTest extends TamiasPlayerTestBase {
         Instance instance = env.createFlatInstance();
         Player player = env.createPlayer(instance, new Pos(0, 60, 0));
         // Minestom ignores movement packets until the client confirmed the spawn teleport
-        player.addPacketToQueue(new ClientTeleportConfirmPacket(player.getLastSentTeleportId()));
+        player.addPacketToQueue(new ClientTeleportConfirmPacket(player.getLastSentTeleportId(), player.getPosition()));
         env.tick();
         player.addPacketToQueue(new ClientPlayerPositionPacket(new Pos(0.5, 60, 0.25), true, false));
         env.tick();

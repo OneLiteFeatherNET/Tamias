@@ -6,9 +6,11 @@ import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.EntityType;
+import net.minestom.server.entity.PlayerHand;
 import net.minestom.server.instance.Instance;
-import net.minestom.server.network.packet.server.play.EntityAnimationPacket;
+import net.minestom.server.item.component.SwingAnimation;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
+import net.minestom.server.network.packet.server.play.SwingAnimationPacket;
 import net.minestom.server.particle.Particle;
 import net.minestom.server.sound.SoundEvent;
 import net.theevilreaper.tamias.common.area.placement.TntGroup;
@@ -217,8 +219,8 @@ public final class VillagerTntAnimation implements TntAnimation {
 
         Instance instance = context.instance();
         Vec center = centre(position);
-        instance.sendGroupedPacket(new EntityAnimationPacket(worker.entity.getEntityId(),
-                EntityAnimationPacket.Animation.SWING_MAIN_ARM));
+        instance.sendGroupedPacket(new SwingAnimationPacket(worker.entity.getEntityId(),
+                PlayerHand.MAIN, SwingAnimation.DEFAULT));
         instance.sendGroupedPacket(new ParticlePacket(Particle.POOF, center, new Vec(0.2), 0.02f, 8));
         instance.playSound(FallingTntAnimation.landingSound(), center.x(), center.y(), center.z());
         if (this.landedCount % SOUND_INTERVAL == 0) {

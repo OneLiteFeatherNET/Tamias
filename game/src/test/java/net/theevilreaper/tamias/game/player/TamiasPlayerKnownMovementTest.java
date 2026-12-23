@@ -93,7 +93,7 @@ class TamiasPlayerKnownMovementTest extends TamiasPlayerTestBase {
         Instance instance = env.createFlatInstance();
         TamiasPlayer player = (TamiasPlayer) env.createPlayer(instance, SPAWN);
         // Minestom ignores movement packets until the client confirmed the spawn teleport
-        player.addPacketToQueue(new ClientTeleportConfirmPacket(player.getLastSentTeleportId()));
+        player.addPacketToQueue(new ClientTeleportConfirmPacket(player.getLastSentTeleportId(), player.getPosition()));
         env.tick();
         return player;
     }

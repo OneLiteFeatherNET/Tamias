@@ -5,9 +5,11 @@ import net.minestom.server.coordinate.Point;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.EntityType;
+import net.minestom.server.entity.PlayerHand;
 import net.minestom.server.instance.Instance;
-import net.minestom.server.network.packet.server.play.EntityAnimationPacket;
+import net.minestom.server.item.component.SwingAnimation;
 import net.minestom.server.network.packet.server.play.ParticlePacket;
+import net.minestom.server.network.packet.server.play.SwingAnimationPacket;
 import net.minestom.server.particle.Particle;
 import net.minestom.server.sound.SoundEvent;
 import net.theevilreaper.tamias.common.area.placement.TntGroup;
@@ -155,8 +157,8 @@ public final class EndermanTntAnimation implements TntAnimation {
      */
     private static void place(Vec position, Entity enderman, TntAnimationContext context) {
         Instance instance = context.instance();
-        instance.sendGroupedPacket(new EntityAnimationPacket(enderman.getEntityId(),
-                EntityAnimationPacket.Animation.SWING_MAIN_ARM));
+        instance.sendGroupedPacket(new SwingAnimationPacket(enderman.getEntityId(),
+                PlayerHand.MAIN, SwingAnimation.DEFAULT));
         context.land(position);
 
         Point center = position.add(0.5, 0.5, 0.5);
