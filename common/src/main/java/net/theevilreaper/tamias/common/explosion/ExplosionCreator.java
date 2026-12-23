@@ -36,7 +36,7 @@ public final class ExplosionCreator implements ExplosionSupplier {
             public void apply(Instance instance) {
                 ExplosionPacket packet = new ExplosionPacket(
                         new Vec(getCenterX(), getCenterY(), getCenterZ()), getStrength(), 0, Vec.ZERO,
-                        Particle.EXPLOSION_EMITTER, SoundEvent.ENTITY_GENERIC_EXPLODE, WeightedList.of()
+                        Particle.EXPLOSION_EMITTER, SoundEvent.ENTITY_GENERIC_EXPLODE, WeightedList.of(), true
                 );
                 PacketSendingUtils.sendGroupedPacket(instance.getPlayers(), packet);
             }
