@@ -125,7 +125,7 @@ public class Tamias implements ListenerHandling {
     private RoundStatsRecorder statsRecorder;
     private SpeedBlockHandler speedBlockHandler;
     // The ground of the current round, decides if the speed block listener is needed
-    private volatile GroundData currentGround;
+    private GroundData currentGround;
     private int playedRounds;
 
     public Tamias() {
