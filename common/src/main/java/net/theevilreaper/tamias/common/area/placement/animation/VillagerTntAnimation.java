@@ -431,9 +431,6 @@ public final class VillagerTntAnimation implements TntAnimation {
     }
 
     /**
-     * Checks if a position may be entered: it is walkable when it stays on the cell it is on or the cell is passable.
-     */
-    /**
      * Moves the given point away from every other worker which is closer than {@link #SEPARATION_DISTANCE}, the
      * closer the other worker, the stronger the push. A push into a cell which can't be walked on is skipped.
      *
@@ -474,6 +471,9 @@ public final class VillagerTntAnimation implements TntAnimation {
         return new Vec(pushedX, 0, pushedZ);
     }
 
+    /**
+     * Checks if a position may be entered. This is the case when it stays on the current cell or the new cell is passable.
+     */
     private boolean isWalkable(double x, double z, Vec here, Predicate<Vec> passable) {
         Vec cell = GridRoute.cell(x, here.y(), z);
         return cell.equals(here) || passable.test(cell);

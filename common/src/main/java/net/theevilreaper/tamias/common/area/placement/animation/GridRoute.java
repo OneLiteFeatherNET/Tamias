@@ -114,7 +114,7 @@ final class GridRoute {
      * @return the check for cells with placed ground
      */
     static Predicate<Vec> onGround(TntAnimationContext context) {
-        return cell -> isPassable(context.instance(), cell) && context.hasGround(cell);
+        return cell -> context.hasGround(cell) && isPassable(context.instance(), cell);
     }
 
     /**
@@ -124,7 +124,7 @@ final class GridRoute {
      * @return the check for cells inside the area
      */
     static Predicate<Vec> inArea(TntAnimationContext context) {
-        return cell -> isPassable(context.instance(), cell) && context.isInArea(cell);
+        return cell -> context.isInArea(cell) && isPassable(context.instance(), cell);
     }
 
     /**
