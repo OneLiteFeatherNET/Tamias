@@ -52,7 +52,11 @@ public final class MapSetupSelectListener implements Consumer<PlayerMapSelectEve
         this.setupDataService.add(player.getUuid(), data);
 
         player.setTag(SetupTags.SETUP_TAG, (byte) 1);
-        getTeleportTask(() -> data.teleport(player)).schedule();
+        // The player can leave or finish the setup during the delay, the map is closed then
+        getTeleportTask(() -> this.setupDataService.get(player.getUuid())
+                .filter(current -> current == data)
+                .ifPresent(_ -> data.teleport(player))
+        ).schedule();
     }
 
     private Task.Builder getTeleportTask(Runnable runnable) {
