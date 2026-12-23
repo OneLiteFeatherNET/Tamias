@@ -9,6 +9,7 @@ import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class GameConfigReaderTest {
 
@@ -39,5 +40,28 @@ class GameConfigReaderTest {
     @Test
     void testBlankSentryDsnIsNull() throws IOException {
         assertNull(read("sentryDsn=\nminPlayers=2\n").sentryDsn(), "a blank DSN means reporting stays off");
+    }
+
+    @Test
+    void testNumbersMayBeSurroundedByWhitespace() throws IOException {
+        assertEquals(4, read("minPlayers=4 \n").minPlayers(), "a trailing space must not stop the server");
+    }
+
+    @Test
+    void testInvalidNumberFallsBackToTheDefault() throws IOException {
+        GameConfig config = read("gameTime=abc\nmaxPlayers=8\n");
+
+        assertEquals(InternalGameConfig.defaultConfig().gameTime(), config.gameTime());
+        assertEquals(8, config.maxPlayers(), "the valid values must be kept");
+    }
+
+    @Test
+    void testDefaultTeamSizeGrowsWithTheMaxPlayers() throws IOException {
+        assertEquals(20, read("maxPlayers=20\n").teamSize(), "without a team size every player must fit into a team");
+    }
+
+    @Test
+    void testConfiguredTeamSizeMustStillFitEveryPlayer() {
+        assertThrows(IllegalArgumentException.class, () -> read("maxPlayers=20\nteamSize=10\n"));
     }
 }

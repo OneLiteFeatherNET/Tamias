@@ -20,6 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -161,6 +162,13 @@ public abstract class InstanceSetupData implements SetupData {
      * @return associated map builder
      */
     public abstract BaseMapBuilder getMapBuilder();
+
+    /**
+     * Returns the data which must be set before the map can be saved.
+     *
+     * @return the missing categories, empty if the setup is complete
+     */
+    public abstract List<MapDataCategory> missingData();
 
     /**
      * Compares the coordinates of two points, ignoring type, yaw and pitch.

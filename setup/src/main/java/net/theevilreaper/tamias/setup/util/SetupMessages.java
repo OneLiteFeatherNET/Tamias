@@ -7,6 +7,9 @@ import net.theevilreaper.tamias.common.util.Messages;
 import net.theevilreaper.tamias.setup.map.MapDataCategory;
 import org.jetbrains.annotations.Contract;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 public class SetupMessages extends Messages {
 
     public static final Component SELECT_MAP_FIRST;
@@ -59,6 +62,18 @@ public class SetupMessages extends Messages {
     @Contract(value = "_ -> new", pure = true)
     public static Component getPositionSet(MapDataCategory category) {
         return Messages.withPrefix(Component.text(category.getName() + " position set.", NamedTextColor.GREEN));
+    }
+
+    /**
+     * Returns the message shown when the map can't be saved yet.
+     *
+     * @param missingData the data which must be set first
+     * @return the message with the names of the missing data
+     */
+    @Contract(value = "_ -> new", pure = true)
+    public static Component getMissingData(List<MapDataCategory> missingData) {
+        String names = missingData.stream().map(MapDataCategory::getName).collect(Collectors.joining(", "));
+        return Messages.withPrefix(Component.text("The map can't be saved yet. Missing: " + names, NamedTextColor.RED));
     }
 
     /**

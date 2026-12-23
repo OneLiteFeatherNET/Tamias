@@ -42,6 +42,7 @@ public final class GameConfigBuilder implements GameConfig.Builder {
 
     @Override
     public GameConfig.Builder gameTime(int gameTime) {
+        Check.argCondition(gameTime < 1, "The game time must be at least 1");
         this.maxGameTime = gameTime;
         return this;
     }
@@ -55,7 +56,7 @@ public final class GameConfigBuilder implements GameConfig.Builder {
     @Override
     public GameConfig.Builder maxRounds(int maxRounds) {
         int defaultRounds = InternalGameConfig.defaultConfig().maxRounds();
-        Check.argCondition(maxRounds < defaultRounds, "The max rounds must be greater than " + defaultRounds);
+        Check.argCondition(maxRounds < defaultRounds, "The max rounds must be at least " + defaultRounds);
         this.maxRounds = maxRounds;
         return this;
     }

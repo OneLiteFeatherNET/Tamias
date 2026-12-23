@@ -1,7 +1,6 @@
 package net.theevilreaper.tamias.setup.listener.dialog;
 
 import net.kyori.adventure.key.Key;
-import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.minestom.server.event.player.PlayerCustomClickEvent;
 import net.onelitefeather.guira.SetupDataService;
@@ -32,11 +31,10 @@ public class DialogPayloadListener implements Consumer<PlayerCustomClickEvent> {
 
     @Override
     public void accept(PlayerCustomClickEvent event) {
-        Key key = event.getKey();
-        BinaryTag payload = event.getPayload();
-        if (payload == null) return;
+        // The key and the payload are sent by the client, so both can be anything
+        DialogHandler handler = this.handlers.get(event.getKey());
+        if (handler == null || !(event.getPayload() instanceof CompoundBinaryTag payload)) return;
 
-        CompoundBinaryTag castedPayload = (CompoundBinaryTag) payload;
-        this.handlers.get(key).handle(event, castedPayload);
+        handler.handle(event, payload);
     }
 }

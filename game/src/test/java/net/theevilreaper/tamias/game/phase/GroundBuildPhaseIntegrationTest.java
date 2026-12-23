@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(MicrotusExtension.class)
 class GroundBuildPhaseIntegrationTest {
 
+    private static final Duration TIMEOUT = Duration.ofMinutes(1);
+
     @Test
     void testRoundIsPreparedOnEveryStart(@NotNull Env env) {
         List<Class<? extends Event>> calledEvents = new ArrayList<>();
@@ -56,7 +58,7 @@ class GroundBuildPhaseIntegrationTest {
         GroundBuildPhase phase = new GroundBuildPhase(() -> groundBuilt, () -> {
             tntDropped.set(true);
             return tntLanded;
-        }, () -> {}, Duration.ZERO, Duration.ZERO);
+        }, () -> {}, Duration.ZERO, Duration.ZERO, TIMEOUT);
 
         phase.start();
         env.tickWhile(() -> !tntDropped.get(), Duration.ofSeconds(5));
@@ -76,7 +78,7 @@ class GroundBuildPhaseIntegrationTest {
         GroundBuildPhase phase = new GroundBuildPhase(() -> groundBuilt, () -> {
             tntDropped.set(true);
             return CompletableFuture.completedFuture(null);
-        }, () -> {}, Duration.ZERO, Duration.ZERO);
+        }, () -> {}, Duration.ZERO, Duration.ZERO, TIMEOUT);
 
         phase.start();
         env.tickWhile(() -> !tntDropped.get(), Duration.ofSeconds(5));
@@ -93,7 +95,7 @@ class GroundBuildPhaseIntegrationTest {
         GroundBuildPhase phase = new GroundBuildPhase(() -> {
             groundStarted.set(true);
             return new CompletableFuture<>();
-        }, () -> CompletableFuture.completedFuture(null), () -> groundReset.set(true), Duration.ofMillis(100), Duration.ZERO);
+        }, () -> CompletableFuture.completedFuture(null), () -> groundReset.set(true), Duration.ofMillis(100), Duration.ZERO, TIMEOUT);
 
         phase.start();
         phase.finish();
@@ -110,7 +112,7 @@ class GroundBuildPhaseIntegrationTest {
         GroundBuildPhase phase = new GroundBuildPhase(() -> {
             groundStarted.set(true);
             return new CompletableFuture<>();
-        }, CompletableFuture::new, () -> groundReset.set(true), Duration.ZERO, Duration.ZERO);
+        }, CompletableFuture::new, () -> groundReset.set(true), Duration.ZERO, Duration.ZERO, TIMEOUT);
 
         phase.start();
         env.tickWhile(() -> !groundStarted.get(), Duration.ofSeconds(5));
@@ -120,11 +122,52 @@ class GroundBuildPhaseIntegrationTest {
     }
 
     @Test
+    void testPhaseFinishesWhenTheTntNeverLands(@NotNull Env env) {
+        AtomicBoolean groundReset = new AtomicBoolean();
+        GroundBuildPhase phase = new GroundBuildPhase(() -> CompletableFuture.completedFuture(null), CompletableFuture::new,
+                () -> groundReset.set(true), Duration.ZERO, Duration.ZERO, Duration.ofMillis(100));
+
+        phase.start();
+        env.tickWhile(() -> !phase.isFinished(), Duration.ofSeconds(5));
+
+        assertTrue(phase.isFinished(), "A stuck TNT block must not block the game forever");
+        assertTrue(groundReset.get(), "The remaining placements must be stopped");
+    }
+
+    @Test
+    void testPhaseFinishesWhenThePlacementFails(@NotNull Env env) {
+        env.process().exception().setExceptionHandler(_ -> {});
+        GroundBuildPhase phase = new GroundBuildPhase(() -> {
+            throw new IllegalStateException("broken placement");
+        }, () -> CompletableFuture.completedFuture(null), () -> {}, Duration.ZERO, Duration.ZERO, Duration.ofMillis(100));
+
+        phase.start();
+        env.tickWhile(() -> !phase.isFinished(), Duration.ofSeconds(5));
+
+        assertTrue(phase.isFinished());
+    }
+
+    @Test
+    void testTimeoutOfAFinishedRunDoesNotEndTheNextOne(@NotNull Env env) throws InterruptedException {
+        GroundBuildPhase phase = new GroundBuildPhase(() -> CompletableFuture.completedFuture(null),
+                () -> CompletableFuture.completedFuture(null), () -> {}, Duration.ZERO, Duration.ZERO, Duration.ofMillis(200));
+        phase.start();
+        env.tickWhile(() -> !phase.isFinished(), Duration.ofSeconds(5));
+        assertTrue(phase.isFinished());
+
+        phase.setFinished(false);
+        Thread.sleep(300);
+        env.tick();
+
+        assertFalse(phase.isFinished(), "The timeout must be cancelled once the phase is done");
+    }
+
+    @Test
     void testBuildProgressIsShownInTheExpBar(@NotNull Env env) {
         Instance instance = env.createFlatInstance();
         Player player = env.createPlayer(instance, Pos.ZERO);
         GroundBuildPhase phase = new GroundBuildPhase(CompletableFuture::new, () -> CompletableFuture.completedFuture(null),
-                () -> {}, Duration.ofMinutes(1), Duration.ZERO);
+                () -> {}, Duration.ofMinutes(1), Duration.ZERO, TIMEOUT);
 
         phase.start();
         EventDispatcher.call(new AreaBuildProgressEvent(0.5));

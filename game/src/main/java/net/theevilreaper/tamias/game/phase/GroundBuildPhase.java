@@ -40,14 +40,18 @@ public final class GroundBuildPhase extends GamePhase {
 
     private static final Duration GROUND_DELAY = Duration.ofSeconds(10);
     private static final Duration TNT_DELAY = Duration.ofSeconds(2);
+    // Far above the duration of a regular build, it only ends a build which is stuck
+    private static final Duration BUILD_TIMEOUT = Duration.ofMinutes(3);
 
     private final Supplier<CompletableFuture<Void>> groundTrigger;
     private final Supplier<CompletableFuture<Void>> tntDropTrigger;
     private final VoidConsumer groundReset;
     private final Duration groundDelay;
     private final Duration tntDelay;
+    private final Duration buildTimeout;
     private @Nullable Task groundTask;
     private @Nullable Task tntTask;
+    private @Nullable Task timeoutTask;
     private boolean groundStarted;
 
     /**
@@ -62,7 +66,7 @@ public final class GroundBuildPhase extends GamePhase {
             Supplier<CompletableFuture<Void>> tntDropTrigger,
             VoidConsumer groundReset
     ) {
-        this(groundTrigger, tntDropTrigger, groundReset, GROUND_DELAY, TNT_DELAY);
+        this(groundTrigger, tntDropTrigger, groundReset, GROUND_DELAY, TNT_DELAY, BUILD_TIMEOUT);
     }
 
     /**
@@ -73,13 +77,15 @@ public final class GroundBuildPhase extends GamePhase {
      * @param groundReset    stops the placements and resets the build progress when the phase finishes
      * @param groundDelay    the delay between the start of the phase and the ground placement
      * @param tntDelay       the delay between the ground placement and the TNT drop
+     * @param buildTimeout   the time after the start of the ground placement when the phase finishes in any case
      */
     GroundBuildPhase(
             Supplier<CompletableFuture<Void>> groundTrigger,
             Supplier<CompletableFuture<Void>> tntDropTrigger,
             VoidConsumer groundReset,
             Duration groundDelay,
-            Duration tntDelay
+            Duration tntDelay,
+            Duration buildTimeout
     ) {
         super("MapBuild");
         addListener(AreaBuildProgressEvent.class, event -> showBuildProgress(event.progress()));
@@ -88,6 +94,7 @@ public final class GroundBuildPhase extends GamePhase {
         this.groundReset = groundReset;
         this.groundDelay = groundDelay;
         this.tntDelay = tntDelay;
+        this.buildTimeout = buildTimeout;
     }
 
     @Override
@@ -100,26 +107,38 @@ public final class GroundBuildPhase extends GamePhase {
             players.playSound(BUILD_START_SOUND, Sound.Emitter.self());
             LOGGER.info("Map is building up...");
             this.groundStarted = true;
+            // Scheduled before the placement starts, so a failing placement can't block the game either
+            this.timeoutTask = MinecraftServer.getSchedulerManager().buildTask(this::finishAfterTimeout)
+                    .delay(this.buildTimeout).schedule();
             CompletableFuture<Void> groundBuilt = this.groundTrigger.get();
             LOGGER.info("Map placement task started");
 
             // The ground starts first, so the TNT doesn't drop into the air
             this.tntTask = MinecraftServer.getSchedulerManager().buildTask(() -> {
                 CompletableFuture<Void> tntLanded = this.tntDropTrigger.get();
-                CompletableFuture.allOf(groundBuilt, tntLanded).thenRun(this::finishIfBuilt);
+                CompletableFuture.allOf(groundBuilt, tntLanded).thenRun(this::finishBuild);
             }).delay(this.tntDelay).schedule();
         }).delay(this.groundDelay).schedule();
     }
 
     /**
-     * Finishes the phase once the ground is built and every TNT block has landed.
+     * Tells the players that the map is ready and finishes the phase.
      */
-    private void finishIfBuilt() {
+    private void finishBuild() {
         if (isFinished()) return;
         Audience players = Audience.audience(MinecraftServer.getConnectionManager().getOnlinePlayers());
         players.sendMessage(MAP_READY);
         players.playSound(BUILD_FINISH_SOUND, Sound.Emitter.self());
         finish();
+    }
+
+    /**
+     * Finishes the phase although the build is not done. The round continues with the ground and the TNT placed so far.
+     */
+    private void finishAfterTimeout() {
+        if (isFinished()) return;
+        LOGGER.warn("The map was not built after {} seconds, the round continues without the missing blocks", this.buildTimeout.toSeconds());
+        finishBuild();
     }
 
     /**
@@ -149,6 +168,7 @@ public final class GroundBuildPhase extends GamePhase {
         // The phase can finish early, e.g. when too few players are left, so the delayed placements must not start
         cancelTask(this.groundTask);
         cancelTask(this.tntTask);
+        cancelTask(this.timeoutTask);
         super.finish();
         if (!this.groundStarted) return;
         this.groundReset.apply();

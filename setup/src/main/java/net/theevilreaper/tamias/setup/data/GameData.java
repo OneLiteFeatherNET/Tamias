@@ -21,6 +21,8 @@ import net.theevilreaper.tamias.setup.inventory.GeneralMapDataInventory;
 import net.theevilreaper.tamias.setup.map.MapDataCategory;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class GameData extends InstanceSetupData {
@@ -222,15 +224,34 @@ public class GameData extends InstanceSetupData {
         }
     }
 
+    @Override
+    public List<MapDataCategory> missingData() {
+        List<MapDataCategory> missing = new ArrayList<>();
+        if (this.gameMapBuilder.getSpawn() == null) missing.add(MapDataCategory.SPAWN);
+        if (this.gameMapBuilder.getSpawnLayerBuilder().getPos() == null) missing.add(MapDataCategory.SURVIVOR);
+        if (this.gameMapBuilder.getSpawnLayerBuilder().getDirection() == null) missing.add(MapDataCategory.SURVIVOR_DIRECTION);
+        if (this.gameMapBuilder.getBomberInitialSpawn() == null) missing.add(MapDataCategory.BOMBER_SPAWN);
+
+        Vec lowerCorner = this.gameMapBuilder.getAreaDataBuilder().lowerCorner();
+        Vec upperCorner = this.gameMapBuilder.getAreaDataBuilder().upperCorner();
+        // Two equal corners don't form an area
+        boolean sameCorners = lowerCorner != null && lowerCorner.equals(upperCorner);
+        if (lowerCorner == null || sameCorners) missing.add(MapDataCategory.AREA_LOWER_CORNER);
+        if (upperCorner == null || sameCorners) missing.add(MapDataCategory.AREA_UPPER_CORNER);
+        return missing;
+    }
+
     /**
      * {@inheritDoc}
      */
     @Override
     public void save() {
+        // Built first, a failure must not leave an empty map file behind
+        GameMap map = this.gameMapBuilder.build();
         if (!this.mapEntry.hasMapFile()) {
             this.mapEntry.createFile();
         }
-        GsonUtil.FILE_HANDLER.save(mapEntry.getMapFile(), this.gameMapBuilder.build());
+        GsonUtil.FILE_HANDLER.save(mapEntry.getMapFile(), map);
     }
 
     @Override

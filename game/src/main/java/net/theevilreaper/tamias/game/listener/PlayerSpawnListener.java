@@ -50,14 +50,17 @@ public final class PlayerSpawnListener implements Consumer<PlayerSpawnEvent> {
         // In survival the client predicts a block placement or tilling and never sends the item use to the server
         player.setGameMode(GameMode.ADVENTURE);
 
-        Phase phase = phaseSupplier.get();
+        if (!event.isFirstSpawn()) return;
 
-        if (event.isFirstSpawn() && phase instanceof LobbyPhase lobbyPhase) {
+        if (phaseSupplier.get() instanceof LobbyPhase lobbyPhase) {
             Audience.audience(getConnectionManager().getOnlinePlayers()).sendMessage(GameMessages.getJoinMessage(player));
             lobbyPhase.updatePlayerValues(player);
             lobbyPhase.checkStartCondition();
             this.spawnConsumer.accept(player);
             this.scoreboardConsumer.accept(player);
+            return;
         }
+        // The lobby ended while the player was still loading, so the player is not part of the round
+        player.kick(PlayerJoinListener.GAME_STARTED);
     }
 }

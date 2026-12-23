@@ -24,7 +24,8 @@ import java.util.Properties;
  *     <li>sentryDsn (optional, no default: without it the error reporting stays off)</li>
  * </ul>
  * <p>
- * If a property cannot be found in the file, the default value will be used.
+ * If a property cannot be found in the file or is not a number, the default value will be used.
+ * A number which is out of range still stops the start with an {@link IllegalArgumentException}.
  * The default values are defined in the {@link InternalGameConfig} class.
  *
  * @author theEvilReaper
@@ -73,51 +74,38 @@ public final class GameConfigReader {
             return InternalGameConfig.defaultConfig();
         }
 
-        GameConfig internal = InternalGameConfig.defaultConfig();
-        GameConfig.Builder configBuilder = GameConfig.builder();
+        GameConfig defaults = InternalGameConfig.defaultConfig();
+        int maxPlayers = integer(properties, "maxPlayers", defaults.maxPlayers());
 
-        int minPlayers = internal.minPlayers();
-        if (properties.containsKey("minPlayers")) {
-            minPlayers = Integer.parseInt(properties.getProperty("minPlayers"));
-        }
-
-        int maxPlayers = internal.maxPlayers();
-
-        if (properties.containsKey("maxPlayers")) {
-            maxPlayers = Integer.parseInt(properties.getProperty("maxPlayers"));
-        }
-
-        int lobbyTime = internal.lobbyTime();
-
-        if (properties.containsKey("lobbyTime")) {
-            lobbyTime = Integer.parseInt(properties.getProperty("lobbyTime"));
-        }
-
-        int maxGameTime = internal.gameTime();
-
-        if (properties.containsKey("gameTime")) {
-            maxGameTime = Integer.parseInt(properties.getProperty("gameTime"));
-        }
-
-        int teamSize = internal.teamSize();
-
-        if (properties.containsKey("teamSize")) {
-            teamSize = Integer.parseInt(properties.getProperty("teamSize"));
-        }
-
-        int maxRounds = internal.maxRounds();
-
-        if (properties.containsKey("maxRounds")) {
-            maxRounds = Integer.parseInt(properties.getProperty("maxRounds"));
-        }
-
-        configBuilder.minPlayers(minPlayers)
+        return GameConfig.builder()
+                .minPlayers(integer(properties, "minPlayers", defaults.minPlayers()))
                 .maxPlayers(maxPlayers)
-                .lobbyTime(lobbyTime)
-                .gameTime(maxGameTime)
-                .teamSize(teamSize)
-                .maxRounds(maxRounds)
-                .sentryDsn(properties.getProperty("sentryDsn"));
-        return configBuilder.build();
+                .lobbyTime(integer(properties, "lobbyTime", defaults.lobbyTime()))
+                .gameTime(integer(properties, "gameTime", defaults.gameTime()))
+                // Every player must fit into a team, so the default grows with the max players
+                .teamSize(integer(properties, "teamSize", Math.max(defaults.teamSize(), maxPlayers)))
+                .maxRounds(integer(properties, "maxRounds", defaults.maxRounds()))
+                .sentryDsn(properties.getProperty("sentryDsn"))
+                .build();
+    }
+
+    /**
+     * Reads a number from the properties. Surrounding whitespace is ignored.
+     *
+     * @param properties the properties to read from
+     * @param key        the key of the number
+     * @param fallback   the value which is used when the key is missing or the value is no number
+     * @return the number
+     */
+    private static int integer(Properties properties, String key, int fallback) {
+        String value = properties.getProperty(key);
+        if (value == null) return fallback;
+        try {
+            return Integer.parseInt(value.strip());
+        } catch (NumberFormatException _) {
+            CONFIG_LOGGER.warn("Failed to parse integer config value for key '{}': '{}'. Falling back to default: {}",
+                    key, value, fallback);
+            return fallback;
+        }
     }
 }

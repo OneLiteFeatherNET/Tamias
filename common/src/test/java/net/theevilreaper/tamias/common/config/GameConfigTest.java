@@ -33,6 +33,14 @@ class GameConfigTest {
     }
 
     @Test
+    void testInvalidGameTimeUsage() {
+        GameConfig.Builder builder = GameConfig.builder();
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> builder.gameTime(0));
+        assertEquals("The game time must be at least 1", exception.getMessage());
+    }
+
+    @Test
     void testDefaultRoundTakesFiveMinutes() {
         assertEquals(300, InternalGameConfig.defaultConfig().gameTime());
     }
