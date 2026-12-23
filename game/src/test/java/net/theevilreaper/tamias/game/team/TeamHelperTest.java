@@ -1,6 +1,7 @@
 package net.theevilreaper.tamias.game.team;
 
 import net.kyori.adventure.text.Component;
+import net.minestom.server.coordinate.Pos;
 import net.minestom.server.entity.Player;
 import net.minestom.server.instance.Instance;
 import net.minestom.testing.Env;
@@ -96,6 +97,23 @@ class TeamHelperTest extends TamiasPlayerTestBase {
         Player newBomber = bomberTeam.getPlayers().iterator().next();
         assertEquals(GameConfig.BOMBER_KEY.asString(), newBomber.getTag(Tags.TEAM_KEY));
         assertEquals(DisguiseState.TNT_BLOCK, ((TamiasPlayer) newBomber).getDisguiseState());
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testInitialBomberSpawnsAtTheBomberSpawn(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        Player bomber = env.createPlayer(instance);
+        Player survivor = env.createPlayer(instance);
+        TeamHelper.addPlayerToTeam(teamService.getTeam(GameConfig.BOMBER_KEY).orElseThrow(), bomber);
+        TeamHelper.addPlayerToTeam(teamService.getTeam(GameConfig.SURVIVOR_KEY).orElseThrow(), survivor);
+        Pos spawn = new Pos(5, 42, 5);
+
+        TeamHelper.spawnInitialBombers(teamService, spawn);
+
+        assertTrue(bomber.getPosition().samePoint(spawn));
+        assertFalse(survivor.getPosition().samePoint(spawn));
+
         env.destroyInstance(instance, true);
     }
 

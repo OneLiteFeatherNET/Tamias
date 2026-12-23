@@ -4,6 +4,8 @@ import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.minestom.server.MinecraftServer;
+import net.minestom.server.coordinate.Pos;
+import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.EntityType;
 import net.minestom.server.entity.Player;
 import net.minestom.server.event.EventDispatcher;
@@ -142,6 +144,18 @@ public final class TeamHelper {
      */
     public static void spawnAsBomber(Player player) {
         EventDispatcher.call(new RoleToBomberChangeEvent(player));
+    }
+
+    /**
+     * Teleports the bombers of the round start to their spawn.
+     *
+     * @param teamService the team service providing teams
+     * @param spawn       the spawn of the bombers
+     */
+    public static void spawnInitialBombers(TeamService teamService, Pos spawn) {
+        for (Player bomber : getTeam(teamService, GameConfig.BOMBER_KEY).getPlayers()) {
+            bomber.teleport(spawn, Vec.ZERO);
+        }
     }
 
     /**
