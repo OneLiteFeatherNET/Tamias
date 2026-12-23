@@ -25,7 +25,7 @@ dependencyResolutionManagement {
             version("aonyx", "0.9.0")
             version("cyclonedx", "3.6.1")
             version("slf4j", "2.0.20")
-            version("pica", "0.2.0")
+            version("pica", "0.2.1")
             version("cloudnet", "4.0.0-RC17")
             version("luckperms", "6.0.2")
             version("luckperms-minestom-loader", "6.0.2")
