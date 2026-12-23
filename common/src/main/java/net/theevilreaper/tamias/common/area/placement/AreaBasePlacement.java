@@ -7,13 +7,13 @@ import net.minestom.server.timer.Task;
 import net.minestom.server.instance.block.Block;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashSet;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 
 public abstract non-sealed class AreaBasePlacement implements AreaPlacement {
 
     protected final Instance instance;
-    protected final Set<Vec> placedPositions = ConcurrentHashMap.newKeySet();
+    protected final Set<Vec> placedPositions = new HashSet<>();
     protected @Nullable Task buildTask;
 
     AreaBasePlacement(Instance instance) {

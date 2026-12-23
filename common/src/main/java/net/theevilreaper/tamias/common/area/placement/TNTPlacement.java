@@ -14,11 +14,11 @@ import net.theevilreaper.tamias.common.area.placement.animation.TntAnimation;
 import net.theevilreaper.tamias.common.area.placement.animation.TntAnimationContext;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -43,7 +43,7 @@ public class TNTPlacement extends AreaBasePlacement {
     private Predicate<Point> groundCheck;
     private Predicate<Point> areaCheck;
     private CompletableFuture<Void> landed;
-    private volatile boolean stopped;
+    private boolean stopped;
 
     /**
      * Constructs a TNTPlacement instance.
@@ -67,9 +67,9 @@ public class TNTPlacement extends AreaBasePlacement {
         super(instance);
         this.landingConsumer = landingConsumer;
         this.groups = new ArrayList<>();
-        this.pendingTasks = ConcurrentHashMap.newKeySet();
-        this.fallingEntities = ConcurrentHashMap.newKeySet();
-        this.remainingPositions = ConcurrentHashMap.newKeySet();
+        this.pendingTasks = new HashSet<>();
+        this.fallingEntities = new HashSet<>();
+        this.remainingPositions = new HashSet<>();
         this.groundCheck = _ -> true;
         this.areaCheck = _ -> true;
         this.landed = CompletableFuture.completedFuture(null);
