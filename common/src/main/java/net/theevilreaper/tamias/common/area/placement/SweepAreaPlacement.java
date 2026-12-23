@@ -15,10 +15,10 @@ import net.theevilreaper.tamias.common.ground.GroundData;
 import net.minestom.server.timer.TaskSchedule;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.function.ToDoubleFunction;
 
@@ -47,7 +47,7 @@ public final class SweepAreaPlacement extends AreaBasePlacement {
     public SweepAreaPlacement(Instance instance, List<Vec> blockPositions, List<Vec> specialPositions) {
         super(instance);
         this.blockPositions = new ArrayList<>(blockPositions);
-        this.specialPositions = ConcurrentHashMap.newKeySet();
+        this.specialPositions = new HashSet<>();
         this.specialPositions.addAll(specialPositions);
     }
 
