@@ -13,13 +13,14 @@ import net.theevilreaper.tamias.common.event.AreaBuildProgressEvent;
 import net.theevilreaper.tamias.common.ground.GroundData;
 
 import net.minestom.server.timer.TaskSchedule;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.LinkedBlockingDeque;
 import java.util.function.ToDoubleFunction;
 
 import static net.theevilreaper.tamias.common.area.GameAreaHelper.BLOCKS_PER_STEP;
@@ -87,7 +88,7 @@ public final class SweepAreaPlacement extends AreaBasePlacement {
         this.built = run;
         List<Vec> posList = GroundFillPattern.sort(this.blockPositions, fillOrder);
         int total = posList.size();
-        LinkedBlockingDeque<Vec> queue = new LinkedBlockingDeque<>(posList);
+        Deque<Vec> queue = new ArrayDeque<>(posList);
         int[] steps = new int[1];
 
         this.buildTask = MinecraftServer.getSchedulerManager().buildTask(() -> {
