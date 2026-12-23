@@ -119,7 +119,7 @@ public class Tamias implements ListenerHandling {
     private final GameMapProvider mapProvider;
     private final StatsRepository statsRepository;
 
-    private volatile Scoreboard activeScoreboard;
+    private Scoreboard activeScoreboard;
     private RoundProvider roundProvider;
     private CyclicPhaseSeries<Phase> gameSeries;
     private RoundStatsRecorder statsRecorder;
