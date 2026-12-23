@@ -188,14 +188,8 @@ public final class FlyingDeliveryTntAnimation implements TntAnimation {
         this.totalPositions = allPositions.size();
         if (allPositions.isEmpty()) return;
 
-        double sumX = 0;
-        double sumZ = 0;
-        for (Vec position : allPositions) {
-            sumX += position.x();
-            sumZ += position.z();
-        }
         double y = groups.getFirst().center().y() + DEPOT_HEIGHT;
-        this.depot = new Vec(sumX / allPositions.size() + 0.5, y, sumZ / allPositions.size() + 0.5);
+        this.depot = TntPositions.average(allPositions, y).add(0.5, 0, 0.5);
 
         int count = carrierCount(allPositions.size());
         for (int i = 0; i < count; i++) {
@@ -268,7 +262,7 @@ public final class FlyingDeliveryTntAnimation implements TntAnimation {
      * @param context the context of the run
      */
     private void idle(Carrier carrier, TntAnimationContext context) {
-        Vec target = takeNearestOpen(carrier.position);
+        Vec target = TntPositions.takeNearest(this.openPositions, carrier.position);
         if (target != null) {
             pickUp(carrier, target, context);
             return;
@@ -291,6 +285,7 @@ public final class FlyingDeliveryTntAnimation implements TntAnimation {
     private void pickUp(Carrier carrier, Vec target, TntAnimationContext context) {
         Entity parcel = new Entity(EntityType.BLOCK_DISPLAY);
         parcel.setNoGravity(true);
+        parcel.setHasPhysics(false);
         parcel.editEntityMeta(BlockDisplayMeta.class, meta -> {
             meta.setBlockState(Block.TNT);
             meta.setScale(new Vec(PARCEL_SCALE));
@@ -352,7 +347,7 @@ public final class FlyingDeliveryTntAnimation implements TntAnimation {
         }
 
         // The carrier takes the next position right away instead of flying back to the depot first
-        Vec next = takeNearestOpen(target);
+        Vec next = TntPositions.takeNearest(this.openPositions, carrier.position);
         if (next != null) {
             pickUp(carrier, next, context);
             return;
@@ -523,27 +518,6 @@ public final class FlyingDeliveryTntAnimation implements TntAnimation {
      */
     private static Vec landingPoint(Vec target) {
         return target.add(0.5, LANDING_HEIGHT, 0.5);
-    }
-
-    /**
-     * Takes the open position which is nearest to the given point, the position is removed from the open work.
-     *
-     * @param from the point to measure the distance from
-     * @return the nearest open position, null if no position is open
-     */
-    private Vec takeNearestOpen(Point from) {
-        if (this.openPositions.isEmpty()) return null;
-        int nearest = 0;
-        double nearestDistance = Double.MAX_VALUE;
-        for (int i = 0; i < this.openPositions.size(); i++) {
-            Vec position = this.openPositions.get(i);
-            double distance = Math.hypot(from.x() - position.x(), from.z() - position.z());
-            if (distance < nearestDistance) {
-                nearest = i;
-                nearestDistance = distance;
-            }
-        }
-        return this.openPositions.remove(nearest);
     }
 
     /**

@@ -82,14 +82,8 @@ public final class TronTntAnimation implements TntAnimation {
         List<Vec> allPositions = groups.stream().flatMap(group -> group.positions().stream()).toList();
         if (allPositions.isEmpty()) return;
 
-        double sumX = 0;
-        double sumZ = 0;
-        for (Vec position : allPositions) {
-            sumX += position.x();
-            sumZ += position.z();
-        }
         double y = groups.getFirst().center().y();
-        Vec average = GridRoute.cell(sumX / allPositions.size(), y, sumZ / allPositions.size());
+        Vec average = GridRoute.cellOf(TntPositions.average(allPositions, y));
         this.start = GridRoute.nearestStandable(average, context, _ -> true);
     }
 
@@ -154,6 +148,7 @@ public final class TronTntAnimation implements TntAnimation {
 
         Entity entity = new Entity(EntityType.BLOCK_DISPLAY);
         entity.setNoGravity(true);
+        entity.setHasPhysics(false);
         entity.editEntityMeta(BlockDisplayMeta.class, meta -> {
             meta.setBlockState(Block.TNT);
             meta.setScale(new Vec(RACER_SCALE));
@@ -264,6 +259,7 @@ public final class TronTntAnimation implements TntAnimation {
         closeTrail(racer, context);
         Entity entity = new Entity(EntityType.BLOCK_DISPLAY);
         entity.setNoGravity(true);
+        entity.setHasPhysics(false);
         entity.editEntityMeta(BlockDisplayMeta.class, meta -> {
             meta.setBlockState(TRAIL_BLOCK);
             meta.setBrightness(MAX_LIGHT, MAX_LIGHT);

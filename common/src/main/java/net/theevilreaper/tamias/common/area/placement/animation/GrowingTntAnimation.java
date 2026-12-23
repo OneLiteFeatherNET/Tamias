@@ -71,6 +71,7 @@ public final class GrowingTntAnimation implements TntAnimation {
     private static void grow(Vec position, TntAnimationContext context) {
         Entity entity = new Entity(EntityType.BLOCK_DISPLAY);
         entity.setNoGravity(true);
+        entity.setHasPhysics(false);
         entity.editEntityMeta(BlockDisplayMeta.class, meta -> {
             meta.setBlockState(Block.TNT);
             applyTransformation(meta, START_SCALE, 0);

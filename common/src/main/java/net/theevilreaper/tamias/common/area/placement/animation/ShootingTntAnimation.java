@@ -58,17 +58,7 @@ public final class ShootingTntAnimation implements TntAnimation {
         List<Vec> allPositions = groups.stream().flatMap(group -> group.positions().stream()).toList();
         if (allPositions.isEmpty()) return;
 
-        double sumX = 0;
-        double sumZ = 0;
-        for (Vec position : allPositions) {
-            sumX += position.x();
-            sumZ += position.z();
-        }
-        this.launchPoint = new Vec(
-                sumX / allPositions.size() + 0.5,
-                groups.getFirst().center().y() + 1,
-                sumZ / allPositions.size() + 0.5
-        );
+        this.launchPoint = TntPositions.average(allPositions, groups.getFirst().center().y() + 1).add(0.5, 0, 0.5);
     }
 
     /**

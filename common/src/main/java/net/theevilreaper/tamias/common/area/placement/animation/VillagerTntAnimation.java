@@ -129,14 +129,8 @@ public final class VillagerTntAnimation implements TntAnimation {
         this.totalPositions = allPositions.size();
         if (allPositions.isEmpty()) return;
 
-        double sumX = 0;
-        double sumZ = 0;
-        for (Vec position : allPositions) {
-            sumX += position.x();
-            sumZ += position.z();
-        }
         double y = groups.getFirst().center().y();
-        Vec average = GridRoute.cell(sumX / allPositions.size(), y, sumZ / allPositions.size());
+        Vec average = GridRoute.cellOf(TntPositions.average(allPositions, y));
         Vec base = GridRoute.nearestStandable(average, context, _ -> true);
 
         // Every worker gets its own cell, so they don't stand inside each other at the start
@@ -181,7 +175,7 @@ public final class VillagerTntAnimation implements TntAnimation {
         // The workers never step out of the area, the routes prefer the placed ground
         Predicate<Vec> passable = GridRoute.inArea(context);
         if (worker.target == null) {
-            worker.target = takeNearestOpen(worker.entity.getPosition());
+            worker.target = TntPositions.takeNearest(this.openPositions, worker.entity.getPosition());
             if (worker.target != null) {
                 worker.route = planRoute(worker, context);
                 worker.closestDistance = Double.MAX_VALUE;
@@ -246,26 +240,6 @@ public final class VillagerTntAnimation implements TntAnimation {
             context.instance().sendGroupedPacket(new ParticlePacket(Particle.POOF, position, new Vec(0.2), 0.02f, 8));
             context.release(worker.entity);
         }
-    }
-
-    /**
-     * Takes the open position which is nearest to the given point, the position is removed from the open work.
-     *
-     * @param from the point to measure the distance from
-     * @return the nearest open position, null if no position is open
-     */
-    private Vec takeNearestOpen(Point from) {
-        if (this.openPositions.isEmpty()) return null;
-        int nearest = 0;
-        double nearestDistance = Double.MAX_VALUE;
-        for (int i = 0; i < this.openPositions.size(); i++) {
-            double distance = horizontalDistance(from, centre(this.openPositions.get(i)));
-            if (distance < nearestDistance) {
-                nearest = i;
-                nearestDistance = distance;
-            }
-        }
-        return this.openPositions.remove(nearest);
     }
 
     /**
@@ -431,9 +405,6 @@ public final class VillagerTntAnimation implements TntAnimation {
     }
 
     /**
-     * Checks if a position may be entered: it is walkable when it stays on the cell it is on or the cell is passable.
-     */
-    /**
      * Moves the given point away from every other worker which is closer than {@link #SEPARATION_DISTANCE}, the
      * closer the other worker, the stronger the push. A push into a cell which can't be walked on is skipped.
      *
@@ -474,6 +445,9 @@ public final class VillagerTntAnimation implements TntAnimation {
         return new Vec(pushedX, 0, pushedZ);
     }
 
+    /**
+     * Checks if a position may be entered. This is the case when it stays on the current cell or the new cell is passable.
+     */
     private boolean isWalkable(double x, double z, Vec here, Predicate<Vec> passable) {
         Vec cell = GridRoute.cell(x, here.y(), z);
         return cell.equals(here) || passable.test(cell);
