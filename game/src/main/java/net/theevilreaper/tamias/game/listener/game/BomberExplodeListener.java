@@ -58,7 +58,7 @@ public class BomberExplodeListener implements Consumer<BomberExplodeEvent> {
     public void accept(BomberExplodeEvent event) {
         Player player = event.getPlayer();
         Instance instance = player.getInstance();
-        Pos pos = player.getPosition().asPos();
+        Pos pos = player.getPosition();
         instance.explode((float) pos.x(), (float) pos.y(), (float) pos.z(), 1);
         EntityHelper.hide(player);
         player.addEffect(BLINDNESS);

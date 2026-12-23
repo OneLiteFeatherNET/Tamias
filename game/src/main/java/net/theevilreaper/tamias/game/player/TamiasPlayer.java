@@ -16,8 +16,8 @@ import net.minestom.server.network.packet.server.play.EntityAttributesPacket;
 import net.minestom.server.network.packet.server.play.EntityEquipmentPacket;
 import net.minestom.server.network.packet.server.play.EntityMetaDataPacket;
 import net.minestom.server.network.packet.server.play.EntityStatusPacket;
-import net.minestom.server.network.packet.server.play.SwingAnimationPacket;
 import net.minestom.server.network.packet.server.play.SpawnEntityPacket;
+import net.minestom.server.network.packet.server.play.SwingAnimationPacket;
 import net.minestom.server.network.player.GameProfile;
 import net.minestom.server.network.player.PlayerConnection;
 import net.minestom.server.property.ServerProperties;
@@ -62,6 +62,7 @@ public final class TamiasPlayer extends PermissionAwarePlayer {
     private int roundHits;
     private Vec knownMovement = Vec.ZERO;
     private int ticksWithoutMovement;
+    private boolean confirmingTeleport;
     // Newest first, the position at the end of each of the last ticks
     private final Pos[] positionHistory = new Pos[(int) (POSITION_HISTORY_MILLIS / millisPerTick()) + 1];
     private int recordedPositions;
@@ -237,15 +238,41 @@ public final class TamiasPlayer extends PermissionAwarePlayer {
      * The difference of one packet is the movement of one client tick. Measuring per server tick instead would double
      * or lose the movement whenever the network delivers two packets in one tick and none in the next.
      * A packet which only changes the view (using an item does that too) keeps the known movement.
+     * The position of a teleport confirmation is no movement, see {@link TeleportConfirmListener}.
      */
     @Override
     public void refreshPosition(Pos newPosition, boolean ignoreView, boolean sendPackets) {
         final Pos previousPosition = getPosition();
         super.refreshPosition(newPosition, ignoreView, sendPackets);
+        if (this.confirmingTeleport) return;
         final Pos position = getPosition();
         if (position.samePoint(previousPosition)) return;
         this.knownMovement = position.sub(previousPosition).asVec();
         this.ticksWithoutMovement = 0;
+    }
+
+    /**
+     * Runs the given handling of a teleport confirmation, {@link #isConfirmingTeleport()} is true meanwhile.
+     *
+     * @param handling the handling of the confirmation
+     */
+    void confirmTeleport(Runnable handling) {
+        this.confirmingTeleport = true;
+        try {
+            handling.run();
+        } finally {
+            this.confirmingTeleport = false;
+        }
+    }
+
+    /**
+     * Returns if a teleport confirmation of this player is processed right now. A
+     * {@link net.minestom.server.event.player.PlayerMoveEvent} called meanwhile is no step of the player.
+     *
+     * @return true while a confirmation is processed
+     */
+    public boolean isConfirmingTeleport() {
+        return this.confirmingTeleport;
     }
 
     /**

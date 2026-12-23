@@ -9,6 +9,7 @@ import net.minestom.server.instance.Instance;
 import net.minestom.server.instance.block.Block;
 import net.theevilreaper.tamias.common.ground.SpeedBlock;
 import net.theevilreaper.tamias.common.util.Tags;
+import net.theevilreaper.tamias.game.player.TamiasPlayer;
 import net.theevilreaper.tamias.game.util.SpectatorHelper;
 
 import java.util.function.Consumer;
@@ -57,6 +58,8 @@ public final class SpeedBlockListener implements Consumer<PlayerMoveEvent> {
     public void accept(PlayerMoveEvent event) {
         if (!event.isOnGround()) return;
         Player player = event.getPlayer();
+        // The position of a teleport confirmation is no step of the player
+        if (player instanceof TamiasPlayer tamiasPlayer && tamiasPlayer.isConfirmingTeleport()) return;
         if (player.getGameMode() == GameMode.SPECTATOR || SpectatorHelper.isSpectator(player)) return;
 
         Pos newPosition = event.getNewPosition();

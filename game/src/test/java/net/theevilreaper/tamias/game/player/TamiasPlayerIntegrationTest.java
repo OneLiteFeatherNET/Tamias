@@ -14,6 +14,7 @@ import net.minestom.server.network.packet.server.play.DestroyEntitiesPacket;
 import net.minestom.server.network.packet.server.play.EntityEquipmentPacket;
 import net.minestom.server.network.packet.server.play.EntityMetaDataPacket;
 import net.minestom.server.network.packet.server.play.SpawnEntityPacket;
+import net.minestom.server.network.packet.server.play.SwingAnimationPacket;
 import net.minestom.testing.Collector;
 import net.minestom.testing.Env;
 import net.minestom.testing.TestConnection;
@@ -311,6 +312,43 @@ class TamiasPlayerIntegrationTest extends TamiasPlayerTestBase {
         bomber.setEquipment(EquipmentSlot.MAIN_HAND, ItemStack.of(Material.TNT));
 
         equipment.assertAnyMatch(packet -> packet.entityId() == bomber.getEntityId());
+
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testSwingNotSentWhileDisguised(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        TamiasPlayer bomber = (TamiasPlayer) env.createPlayer(instance, BOMBER_POS);
+        TestConnection viewerConnection = env.createConnection();
+        Player viewer = viewerConnection.connect(instance, VIEWER_POS);
+        env.tick();
+        assertTrue(bomber.getViewers().contains(viewer), "precondition: viewer must see the bomber");
+        bomber.setDisguise(DisguiseState.TNT_BLOCK);
+
+        Collector<SwingAnimationPacket> swings = viewerConnection.trackIncoming(SwingAnimationPacket.class);
+
+        bomber.swingMainHand();
+
+        swings.assertNoneMatch(packet -> packet.entityId() == bomber.getEntityId());
+
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testSwingSentWithoutDisguise(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        TamiasPlayer bomber = (TamiasPlayer) env.createPlayer(instance, BOMBER_POS);
+        TestConnection viewerConnection = env.createConnection();
+        Player viewer = viewerConnection.connect(instance, VIEWER_POS);
+        env.tick();
+        assertTrue(bomber.getViewers().contains(viewer), "precondition: viewer must see the bomber");
+
+        Collector<SwingAnimationPacket> swings = viewerConnection.trackIncoming(SwingAnimationPacket.class);
+
+        bomber.swingMainHand();
+
+        swings.assertAnyMatch(packet -> packet.entityId() == bomber.getEntityId());
 
         env.destroyInstance(instance, true);
     }

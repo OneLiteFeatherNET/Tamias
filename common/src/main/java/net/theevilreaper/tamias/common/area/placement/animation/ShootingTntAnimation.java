@@ -2,7 +2,6 @@ package net.theevilreaper.tamias.common.area.placement.animation;
 
 import net.kyori.adventure.sound.Sound;
 import net.minestom.server.coordinate.Point;
-import net.minestom.server.coordinate.Pos;
 import net.minestom.server.coordinate.Vec;
 import net.minestom.server.entity.Entity;
 import net.minestom.server.entity.EntityType;
@@ -168,7 +167,7 @@ public final class ShootingTntAnimation implements TntAnimation {
         shot.tick++;
         if (shot.tick < shot.flightTicks) {
             Vec position = pointOnPath(shot.launch, shot.targetCentre, shot.height, shot.tick, shot.flightTicks);
-            shot.entity.teleport(new Pos(position));
+            shot.entity.teleport(position.asPos());
             context.schedule(1, () -> fly(shot, context));
             return;
         }
