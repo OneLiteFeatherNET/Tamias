@@ -66,14 +66,6 @@ public final class GameMapProvider extends AbstractFalcoMapProvider implements M
     }
 
     /**
-     * Loads the chunks of the active map to ensure that the players can spawn without issues.
-     */
-    public void loadGameChunks() {
-        GameMap givenMap = (GameMap) this.activeMap;
-        this.activeInstance.loadChunk(givenMap.spawn()).join();
-    }
-
-    /**
      * Teleports the player to the spawn of the active map.
      *
      * @param player      the player to teleport
