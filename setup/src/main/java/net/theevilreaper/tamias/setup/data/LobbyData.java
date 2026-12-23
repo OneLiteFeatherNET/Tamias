@@ -16,6 +16,7 @@ import net.theevilreaper.tamias.common.gson.GsonUtil;
 import net.theevilreaper.tamias.setup.inventory.GeneralMapDataInventory;
 import net.theevilreaper.tamias.setup.map.MapDataCategory;
 
+import java.util.List;
 import java.util.Optional;
 
 public final class LobbyData extends InstanceSetupData {
@@ -102,6 +103,11 @@ public final class LobbyData extends InstanceSetupData {
             mapBuilder.spawn(null);
             triggerUpdate(InventoryTarget.GENERAL);
         }
+    }
+
+    @Override
+    public List<MapDataCategory> missingData() {
+        return this.mapBuilder.getSpawn() == null ? List.of(MapDataCategory.SPAWN) : List.of();
     }
 
     /**

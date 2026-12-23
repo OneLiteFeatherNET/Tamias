@@ -5,7 +5,10 @@ import net.onelitefeather.guira.data.SetupData;
 import net.onelitefeather.guira.event.SetupFinishEvent;
 import net.theevilreaper.aves.util.functional.PlayerConsumer;
 import net.theevilreaper.tamias.setup.data.InstanceSetupData;
+import net.theevilreaper.tamias.setup.map.MapDataCategory;
+import net.theevilreaper.tamias.setup.util.SetupMessages;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -24,8 +27,13 @@ public class SetupFinishListener implements Consumer<SetupFinishEvent> {
     @Override
     public void accept(SetupFinishEvent event) {
         if (!(event.getData() instanceof InstanceSetupData instanceSetupData)) return;
-        instanceSetupData.save();
         Player player = instanceSetupData.getPlayer();
+        List<MapDataCategory> missingData = instanceSetupData.missingData();
+        if (!missingData.isEmpty()) {
+            player.sendMessage(SetupMessages.getMissingData(missingData));
+            return;
+        }
+        instanceSetupData.save();
         this.instanceSwitcher.accept(player);
         instanceSetupData.reset();
         this.dataRemover.apply(instanceSetupData.getId());
