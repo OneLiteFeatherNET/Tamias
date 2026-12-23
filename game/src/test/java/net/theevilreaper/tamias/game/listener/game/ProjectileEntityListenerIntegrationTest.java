@@ -17,6 +17,7 @@ import net.theevilreaper.tamias.common.util.Tags;
 import net.theevilreaper.tamias.game.event.BomberExplodeEvent;
 import net.theevilreaper.tamias.game.stamina.StaminaBar;
 import net.theevilreaper.tamias.game.stamina.StaminaFactory;
+import net.theevilreaper.tamias.game.player.DisguiseState;
 import net.theevilreaper.tamias.game.player.TamiasPlayer;
 import net.theevilreaper.tamias.game.player.TamiasPlayerTestBase;
 import net.theevilreaper.tamias.game.projectile.VanillaProjectile;
@@ -218,6 +219,54 @@ class ProjectileEntityListenerIntegrationTest extends TamiasPlayerTestBase {
         listener.accept(createHit(shooter, bomber));
 
         assertFalse(exploded.get());
+        assertEquals(0, ((TamiasPlayer) shooter).getHits());
+
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testEggFliesThroughExplodedBomber(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        Player shooter = env.createPlayer(instance);
+        Player bomber = env.createPlayer(instance);
+        bomber.setTag(Tags.TEAM_KEY, GameConfig.BOMBER_KEY.asString());
+        ((TamiasPlayer) bomber).setDisguise(DisguiseState.HIDDEN);
+
+        StaminaBar explodeBar = StaminaFactory.createExplodeBar(bomber);
+        explodeBar.start();
+        ProjectileEntityListener listener = new ProjectileEntityListener(_ -> explodeBar);
+
+        ProjectileCollideWithEntityEvent hit = createHit(shooter, bomber);
+        listener.accept(hit);
+
+        assertTrue(hit.isCancelled(), "An invisible bomber must not stop the egg");
+        assertEquals(0, ((TamiasPlayer) shooter).getHits());
+
+        env.destroyInstance(instance, true);
+    }
+
+    @Test
+    void testEggOfConvertedShooterHasNoEffect(@NotNull Env env) {
+        Instance instance = env.createFlatInstance();
+        instance.setExplosionSupplier(new ExplosionCreator());
+        Player shooter = env.createPlayer(instance);
+        Player bomber = env.createPlayer(instance);
+        shooter.setTag(Tags.TEAM_KEY, GameConfig.SURVIVOR_KEY.asString());
+        bomber.setTag(Tags.TEAM_KEY, GameConfig.BOMBER_KEY.asString());
+
+        StaminaBar explodeBar = StaminaFactory.createExplodeBar(bomber);
+        explodeBar.start();
+        ProjectileEntityListener listener = new ProjectileEntityListener(_ -> explodeBar);
+        AtomicBoolean exploded = new AtomicBoolean();
+        env.process().eventHandler().addListener(BomberExplodeEvent.class, _ -> exploded.set(true));
+
+        // The shooter gets blown up while the egg is still in the air
+        ProjectileCollideWithEntityEvent hit = createHit(shooter, bomber);
+        shooter.setTag(Tags.TEAM_KEY, GameConfig.BOMBER_KEY.asString());
+        listener.accept(hit);
+
+        assertFalse(exploded.get());
+        assertFalse(hit.isCancelled(), "The egg still breaks on the visible bomber");
         assertEquals(0, ((TamiasPlayer) shooter).getHits());
 
         env.destroyInstance(instance, true);
