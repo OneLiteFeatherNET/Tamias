@@ -21,6 +21,7 @@ import net.theevilreaper.tamias.game.team.component.StaminaComponent;
 import net.theevilreaper.tamias.game.util.EntityHelper;
 import net.theevilreaper.tamias.game.util.GameMessages;
 import net.theevilreaper.tamias.game.util.Items;
+import net.theevilreaper.tamias.game.util.SpawnProtection;
 import net.theevilreaper.xerus.api.ColorData;
 import net.theevilreaper.xerus.api.component.team.ColorComponent;
 import net.theevilreaper.xerus.api.team.Team;
@@ -147,7 +148,8 @@ public final class TeamHelper {
     }
 
     /**
-     * Teleports the bombers of the round start to their spawn.
+     * Teleports the bombers of the round start to their spawn. They are protected like a bomber after a respawn,
+     * otherwise the survivors could shoot them as soon as the round starts.
      *
      * @param teamService the team service providing teams
      * @param spawn       the spawn of the bombers
@@ -155,6 +157,7 @@ public final class TeamHelper {
     public static void spawnInitialBombers(TeamService teamService, Pos spawn) {
         for (Player bomber : getTeam(teamService, GameConfig.BOMBER_KEY).getPlayers()) {
             bomber.teleport(spawn, Vec.ZERO);
+            SpawnProtection.enable(bomber);
         }
     }
 

@@ -13,6 +13,7 @@ import net.theevilreaper.xerus.api.team.TeamService;
 import net.theevilreaper.tamias.game.player.DisguiseState;
 import net.theevilreaper.tamias.game.player.TamiasPlayer;
 import net.theevilreaper.tamias.game.player.TamiasPlayerTestBase;
+import net.theevilreaper.tamias.game.util.SpawnProtection;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -101,7 +102,7 @@ class TeamHelperTest extends TamiasPlayerTestBase {
     }
 
     @Test
-    void testInitialBomberSpawnsAtTheBomberSpawn(@NotNull Env env) {
+    void testInitialBomberSpawnsProtected(@NotNull Env env) {
         Instance instance = env.createFlatInstance();
         Player bomber = env.createPlayer(instance);
         Player survivor = env.createPlayer(instance);
@@ -112,7 +113,9 @@ class TeamHelperTest extends TamiasPlayerTestBase {
         TeamHelper.spawnInitialBombers(teamService, spawn);
 
         assertTrue(bomber.getPosition().samePoint(spawn));
+        assertTrue(SpawnProtection.isProtected(bomber));
         assertFalse(survivor.getPosition().samePoint(spawn));
+        assertFalse(SpawnProtection.isProtected(survivor));
 
         env.destroyInstance(instance, true);
     }
