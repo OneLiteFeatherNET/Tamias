@@ -88,14 +88,8 @@ public final class MinecartTntAnimation implements TntAnimation {
         this.totalPositions = allPositions.size();
         if (allPositions.isEmpty()) return;
 
-        double sumX = 0;
-        double sumZ = 0;
-        for (Vec position : allPositions) {
-            sumX += position.x();
-            sumZ += position.z();
-        }
         double y = groups.getFirst().center().y();
-        Vec average = GridRoute.cell(sumX / allPositions.size(), y, sumZ / allPositions.size());
+        Vec average = GridRoute.cellOf(TntPositions.average(allPositions, y));
         Vec base = GridRoute.nearestStandable(average, context, _ -> true);
 
         Set<Vec> used = new HashSet<>();
@@ -137,7 +131,7 @@ public final class MinecartTntAnimation implements TntAnimation {
     private void step(Cart cart, TntAnimationContext context) {
         if (this.finished) return;
         if (cart.route == null) {
-            Vec target = takeNearestOpen(cart);
+            Vec target = TntPositions.takeNearest(this.openPositions, cart.position);
             if (target != null) {
                 startRoute(cart, target, context);
             }
@@ -299,27 +293,6 @@ public final class MinecartTntAnimation implements TntAnimation {
             context.instance().sendGroupedPacket(new ParticlePacket(Particle.POOF, cart.position.add(0, 1, 0), new Vec(0.2), 0.02f, 8));
             context.release(cart.entity);
         }
-    }
-
-    /**
-     * Takes the open position nearest to the cart, the position is removed from the open work.
-     *
-     * @param cart the cart which looks for work
-     * @return the nearest open position, null if no position is open
-     */
-    private Vec takeNearestOpen(Cart cart) {
-        if (this.openPositions.isEmpty()) return null;
-        int nearest = 0;
-        double nearestDistance = Double.MAX_VALUE;
-        for (int i = 0; i < this.openPositions.size(); i++) {
-            Vec position = this.openPositions.get(i);
-            double distance = Math.hypot(position.x() - cart.position.x(), position.z() - cart.position.z());
-            if (distance < nearestDistance) {
-                nearest = i;
-                nearestDistance = distance;
-            }
-        }
-        return this.openPositions.remove(nearest);
     }
 
     /**
