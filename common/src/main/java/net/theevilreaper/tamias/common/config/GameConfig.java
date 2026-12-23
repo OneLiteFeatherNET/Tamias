@@ -19,14 +19,6 @@ public sealed interface GameConfig permits GameConfigImpl, InternalGameConfig {
     Key BOMBER_KEY = Key.key("tamias", "bomber");
     Key SURVIVOR_KEY = Key.key("tamias", "survivor");
 
-    /* The name of the Slender team.
-     */
-    String BOMBER_TEAM = "Bomber";
-    /**
-     * The name of the Survivor team.
-     */
-    String SURVIVOR_TEAM_NAME = "Survivor";
-
     String MAP_FILE_NAME = "map.json";
 
     String MAP_FOLDER = "maps";

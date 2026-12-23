@@ -110,19 +110,6 @@ public abstract class InstanceSetupData implements SetupData {
         // Nothing to do in the default implementation
     }
 
-    /**
-     * Handles an item interaction by the given player during the setup process.
-     * The default implementation opens the general inventory.
-     * Subclasses may override this to handle additional tag values.
-     *
-     * @param player   the player who interacted with the item
-     * @param tagValue the tag value of the used item
-     * @see GameData#handleItemInteraction(Player, byte)
-     */
-    public void handleItemInteraction(Player player, byte tagValue) {
-        openInventory(InventoryTarget.GENERAL);
-    }
-
     public abstract void handleDataDelete(MapDataCategory category);
 
     public void handleDataContextDelete(MapDataCategory category, Point point) {

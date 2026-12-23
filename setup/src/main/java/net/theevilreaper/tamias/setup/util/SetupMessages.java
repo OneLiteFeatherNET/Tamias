@@ -2,9 +2,6 @@ package net.theevilreaper.tamias.setup.util;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.minimessage.tag.PreProcess;
-import net.kyori.adventure.text.minimessage.tag.Tag;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.minestom.server.utils.Direction;
 import net.theevilreaper.tamias.common.util.Messages;
 import net.theevilreaper.tamias.setup.map.MapDataCategory;
@@ -51,13 +48,6 @@ public class SetupMessages extends Messages {
                 .append(Component.text("->", NamedTextColor.GRAY))
                 .append(Component.space())
                 .append(Component.text("next direction", NamedTextColor.GREEN));
-    }
-
-    @Contract(value = "_ -> new", pure = true)
-    public static Component getInvalidFace(String face) {
-        PreProcess facePreProcess = Tag.preProcessParsed(face);
-        TagResolver faceTag = TagResolver.builder().tag("face", (argumentQueue, context) -> facePreProcess).build();
-        return Messages.withMini("<red>You are looking in an invalid direction! <gray>(<gold><face><gray>)", faceTag);
     }
 
     /**
