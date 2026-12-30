@@ -176,7 +176,7 @@ public final class GamePlacement implements Placement {
                 .filter(this::isDropPathFree)
                 .toList();
         LOGGER.info("Found {} TNT candidates with a free drop path", this.tntCandidates.size());
-        LOGGER.info("Flatten area by {} positions, {} remain as ground candidates", positionsToRemove.size(), this.area.getPositions().size());
+        LOGGER.info("Flatten area by {} positions, {} remain as ground candidates", positionsToRemove.size(), filteredPositions.size());
     }
 
     /**
