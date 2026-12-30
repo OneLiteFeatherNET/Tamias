@@ -151,9 +151,12 @@ public final class TntLayout {
         }
 
         // The candidate pool is too dense for the requested spacing - fill the rest regardless of distance.
-        for (Vec candidate : shuffledCandidates) {
-            if (selected.size() >= count) break;
-            if (!selected.contains(candidate)) selected.add(candidate);
+        if (selected.size() < count) {
+            Set<Vec> known = new HashSet<>(selected);
+            for (Vec candidate : shuffledCandidates) {
+                if (selected.size() >= count) break;
+                if (known.add(candidate)) selected.add(candidate);
+            }
         }
 
         return selected;
