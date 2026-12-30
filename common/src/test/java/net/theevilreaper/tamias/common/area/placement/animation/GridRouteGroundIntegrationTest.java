@@ -53,6 +53,36 @@ class GridRouteGroundIntegrationTest {
     }
 
     @Test
+    void testCutOffTargetDoesNotSearchTheWholeGround(@NotNull Env env) {
+        Instance instance = createInstance(env);
+        for (int x = 0; x < 2; x++) {
+            for (int z = 0; z < 2; z++) {
+                instance.loadChunk(x, z).join();
+            }
+        }
+        // One missing column of ground cuts the target off from the start
+        Set<Vec> area = rectangle(0, 31, 0, 31);
+        Set<Vec> ground = new HashSet<>(area);
+        ground.removeAll(rectangle(29, 29, 0, 31));
+        Set<Object> checkedCells = new HashSet<>();
+        Set<Vec> countedGround = new HashSet<>(ground) {
+            @Override
+            public boolean contains(Object cell) {
+                checkedCells.add(cell);
+                return super.contains(cell);
+            }
+        };
+
+        List<Vec> route = GridRoute.findRoute(cell(10, 10), cell(31, 31), context(instance, countedGround, area));
+
+        assertNotNull(route, "The route must cross the missing ground");
+        assertEquals(42, route.size(), "The route over the missing ground must be the shortest one");
+        assertTrue(checkedCells.size() < ground.size() * 2 / 3,
+                "The search must give up early, but checked " + checkedCells.size() + " of " + ground.size() + " cells");
+        env.destroyInstance(instance);
+    }
+
+    @Test
     void testRouteNeverLeavesTheArea(@NotNull Env env) {
         Instance instance = createInstance(env);
         // A U-shaped area, the straight line between the two arms lies outside of it

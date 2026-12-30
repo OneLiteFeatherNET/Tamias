@@ -29,6 +29,11 @@ final class GridRoute {
      */
     static final int MAX_ROUTE_NODES = 2000;
     /**
+     * The maximum number of cells the search over placed ground may visit. A target which is still cut off would
+     * otherwise make the search visit all ground which is already placed.
+     */
+    static final int MAX_GROUND_ROUTE_NODES = 500;
+    /**
      * The largest ring around the average position which is searched for a passable start cell.
      */
     static final int MAX_SPAWN_RADIUS = 32;
@@ -128,8 +133,8 @@ final class GridRoute {
     }
 
     /**
-     * Finds a route which only crosses placed ground. Without one the route may cross ground which is still missing,
-     * but it never leaves the game area.
+     * Finds a route which only crosses placed ground. Without one, or when the search for it gets too long, the route
+     * may cross ground which is still missing, but it never leaves the game area.
      *
      * @param from    the cell to start at
      * @param to      the cell to reach
@@ -137,7 +142,7 @@ final class GridRoute {
      * @return the route as {@link #find(Vec, Vec, Predicate, int)} returns it, null if there is none in the area
      */
     static @Nullable List<Vec> findRoute(Vec from, Vec to, TntAnimationContext context) {
-        List<Vec> route = find(from, to, onGround(context), MAX_ROUTE_NODES);
+        List<Vec> route = find(from, to, onGround(context), MAX_GROUND_ROUTE_NODES);
         if (route != null) return route;
         return find(from, to, inArea(context), MAX_ROUTE_NODES);
     }
